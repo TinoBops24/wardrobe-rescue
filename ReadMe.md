@@ -4,7 +4,7 @@ Wardrobe Rescue is an AI-powered fashion commerce platform that helps shoppers d
 
 ## Live demo
 
-[Open Wardrobe Rescue](https://wardrobe-rescue-hjh4bzexd8e9hrc7.southafricanorth-01.azurewebsites.net/)
+[Open Wardrobe Rescue](https://wardrobe-rescue.azurewebsites.net/)
 
 The platform is designed for the South African market, with product pricing and shopping flows presented in South African rand. The public demo is available for evaluation; administrator access is intentionally not included in this repository.
 
