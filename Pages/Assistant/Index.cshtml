@@ -12,6 +12,9 @@
     bool isLoggedIn = userId != null;
     var displayName = !string.IsNullOrWhiteSpace(userName) ? userName : "Guest";
     var avatarInitial = displayName[0].ToString().ToUpperInvariant();
+    var greeting = isLoggedIn && !string.IsNullOrWhiteSpace(userName)
+        ? $"Hi, {userName.Trim().Split(' ')[0]}"
+        : "Hi there";
 }
 
 @functions {
@@ -27,6 +30,14 @@
             @"\*\*(.*?)\*\*",
             "<strong>$1</strong>");
     }
+
+    // ISO time for the browser to format in the customer's own zone; null for messages
+    // saved before timestamps were recorded (they hold the 1970 default).
+    static string? IsoTime(Google.Cloud.Firestore.Timestamp ts)
+    {
+        var utc = ts.ToDateTime();
+        return utc.Year < 2000 ? null : utc.ToString("o");
+    }
 }
 
 <div class="wr-app @(hasActiveSession ? "has-session" : "is-empty")" id="wr-app">
@@ -34,24 +45,18 @@
         <a href="/Index" class="wr-rail-brand" aria-label="Wardrobe Rescue home">
             <img src="/logo/wardrobe-rescue-logo.png" alt="">
         </a>
-        <button type="button" class="wr-rail-link wr-rail-expand" id="wr-rail-expand" title="Expand workspace sidebar" aria-label="Expand workspace sidebar">
-            <i class="fas fa-angles-right" aria-hidden="true"></i>
+        <button type="button" class="wr-ghost wr-rail-expand" id="wr-rail-expand" title="Expand workspace sidebar" aria-label="Expand workspace sidebar">
+            <i class="icon-arrow-right" aria-hidden="true"></i>
         </button>
-        <a href="/Products" class="wr-rail-link" title="Shop" aria-label="Shop">
-            <i class="fas fa-store" aria-hidden="true"></i>
+        <a href="/Products" class="wr-ghost" title="Shop" aria-label="Shop">
+            <i class="icon-tag" aria-hidden="true"></i>
         </a>
-        <a href="/Assistant/Index" class="wr-rail-link active" title="AI Stylist" aria-label="AI Stylist" aria-current="page">
-            <i class="far fa-comments" aria-hidden="true"></i>
-        </a>
-        <a href="/Account/Wishlist" class="wr-rail-link" title="Wishlist" aria-label="Wishlist">
-            <i class="far fa-heart" aria-hidden="true"></i>
-        </a>
-        <a href="/Cart" class="wr-rail-link" title="Cart" aria-label="Cart">
-            <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+        <a href="/Assistant/Index" class="wr-ghost active" title="AI Stylist" aria-label="AI Stylist" aria-current="page">
+            <i class="icon-bubbles" aria-hidden="true"></i>
         </a>
         <span class="wr-rail-spacer"></span>
         <a href="@(isLoggedIn ? "/Account/Profile" : "/Account/Login")"
-           class="wr-rail-link wr-rail-avatar"
+           class="wr-rail-avatar"
            title="@(isLoggedIn ? "Profile" : "Sign in")"
            aria-label="@(isLoggedIn ? "Profile" : "Sign in")">
             @avatarInitial
@@ -64,21 +69,21 @@
                 <strong>Wardrobe Rescue</strong>
                 <span>AI styling workspace</span>
             </div>
-            <button type="button" class="wr-sidebar-collapse" id="wr-sidebar-collapse" title="Collapse workspace sidebar" aria-label="Collapse workspace sidebar" aria-expanded="true">
-                <i class="fas fa-angles-left" aria-hidden="true"></i>
+            <button type="button" class="wr-ghost wr-icon-btn wr-sidebar-collapse" id="wr-sidebar-collapse" title="Collapse workspace sidebar" aria-label="Collapse workspace sidebar" aria-expanded="true">
+                <i class="icon-arrow-left" aria-hidden="true"></i>
             </button>
-            <button type="button" class="wr-sidebar-close" data-sidebar-close aria-label="Close sidebar">
-                <i class="fas fa-xmark" aria-hidden="true"></i>
+            <button type="button" class="wr-ghost wr-icon-btn wr-sidebar-close" data-sidebar-close aria-label="Close sidebar">
+                <i class="icon-close" aria-hidden="true"></i>
             </button>
         </div>
 
         <a href="/Assistant/Index?reset=true" class="wr-new-chat">
-            <i class="fas fa-plus" aria-hidden="true"></i>
+            <i class="icon-plus" aria-hidden="true"></i>
             <span>New styling chat</span>
         </a>
 
         <div class="wr-sidebar-scroll">
-            <div class="wr-sidebar-label">Recent style chats</div>
+            <div class="wr-sidebar-label">Recent</div>
             @if (!isLoggedIn)
             {
                 <div class="wr-signin-prompt">
@@ -91,7 +96,7 @@
                 {
                     <a href="/Assistant/Index?sessionId=@chat.Id"
                        class="wr-history-item @(Model.CurrentSessionId == chat.Id ? "active" : "")">
-                        <i class="far fa-message" aria-hidden="true"></i>
+                        <i class="icon-bubble" aria-hidden="true"></i>
                         <span>@chat.Title</span>
                     </a>
                 }
@@ -115,17 +120,21 @@
 
     <section class="wr-chat-area" aria-label="Wardrobe Rescue AI Stylist">
         <header class="wr-chat-header">
-            <div class="wr-chat-title">
-                <button type="button" class="wr-mobile-menu" id="wr-mobile-menu" aria-controls="wr-sidebar" aria-expanded="false" aria-label="Open sidebar">
-                    <i class="fas fa-bars" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="wr-header-actions">
-                <a href="/Products" class="wr-header-action" title="Browse the store" aria-label="Browse the store">
-                    <i class="fas fa-store" aria-hidden="true"></i>
+            <button type="button" class="wr-ghost wr-icon-btn wr-mobile-menu" id="wr-mobile-menu" aria-controls="wr-sidebar" aria-expanded="false" aria-label="Open sidebar">
+                <i class="icon-menu" aria-hidden="true"></i>
+            </button>
+            @* Same three icons, in the same order, as the Porto store header. *@
+            <div class="wr-header-icons">
+                <a href="@(isLoggedIn ? "/Account/Profile" : "/Account/Login")"
+                   title="@(isLoggedIn ? "My account" : "Sign in")"
+                   aria-label="@(isLoggedIn ? "My account" : "Sign in")">
+                    <i class="icon-user" aria-hidden="true"></i>
                 </a>
-                <a href="/Cart" class="wr-header-action" title="Open cart" aria-label="Open cart">
-                    <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+                <a href="/Account/Wishlist" title="Wishlist" aria-label="Wishlist">
+                    <i class="icon-heart" aria-hidden="true"></i>
+                </a>
+                <a href="/Cart" class="wr-cart" title="Cart" aria-label="Cart">
+                    <img src="/porto/img/icons/icon-cart-big.svg" alt="">
                     <span class="wr-cart-count" id="nav-cart-count">@HttpContext.Session.GetCartCount()</span>
                 </a>
             </div>
@@ -135,12 +144,8 @@
             @if (!hasActiveSession)
             {
                 <div class="wr-welcome">
-                    <div class="wr-welcome-inner">
-                        <span class="wr-brand-mark" aria-hidden="true"><img src="/logo/wardrobe-rescue-logo.png" alt=""></span>
-                        <p class="wr-welcome-kicker">Your AI wardrobe stylist</p>
-                        <h1>Wardrobe Rescue</h1>
-                        <p>Tell us what you are dressing for. We will turn the pieces in our store into a considered look that fits your brief.</p>
-                    </div>
+                    <p class="wr-greet"><i class="icon-magic-wand" aria-hidden="true"></i>@greeting</p>
+                    <h1>What are you dressing for?</h1>
                 </div>
             }
             else
@@ -150,6 +155,7 @@
                 for (var i = 0; i < Model.CurrentSession!.Messages.Count; i++)
                 {
                     var message = Model.CurrentSession.Messages[i];
+                    var sentAt = IsoTime(message.Timestamp);
                     Model.ResultsByMessage.TryGetValue(i, out var results);
 
                     if (message.Role == "user")
@@ -157,7 +163,10 @@
                         <div class="wr-msg-row user">
                             <div>
                                 <div class="wr-bubble-user">@message.Text</div>
-                                <div class="wr-msg-time">You</div>
+                                @if (sentAt != null)
+                                {
+                                    <div class="wr-meta"><time datetime="@sentAt"></time></div>
+                                }
                             </div>
                         </div>
                     }
@@ -169,7 +178,6 @@
                                 <div class="wr-bubble-ai">
                                     @Html.Raw(RenderBubble(message.Text))
                                 </div>
-                                <div class="wr-msg-time">Stylist</div>
 
                                 @if (results != null)
                                 {
@@ -184,13 +192,16 @@
                                             @await Html.PartialAsync("_BundleResults", results.Bundles)
                                             @if (results.Products.Any())
                                             {
-                                                <h6 class="mt-4 mb-3 text-uppercase fw-bold" style="font-size:0.7rem; letter-spacing:1.2px; color:var(--wr-muted);">
-                                                    Individual pieces
-                                                </h6>
+                                                <h2 class="wr-results-heading">Individual pieces</h2>
                                                 @await Html.PartialAsync("_ProductResults", results.Products)
                                             }
                                         }
                                     </div>
+                                }
+
+                                @if (sentAt != null)
+                                {
+                                    <div class="wr-meta"><time datetime="@sentAt"></time></div>
                                 }
                             </div>
                         </div>
@@ -206,74 +217,68 @@
 
         <div class="wr-input-area">
             <div class="wr-input-inner">
-                <div id="wr-preview-strip" class="wr-preview-strip">
-                    <img id="wr-preview-thumb" src="" alt="Uploaded clothing preview">
-                    <span id="wr-preview-name"></span>
-                    <button type="button" id="wr-preview-clear" title="Remove image" aria-label="Remove uploaded image">
-                        <i class="fas fa-xmark" aria-hidden="true"></i>
-                    </button>
-                </div>
-
                 <form method="post" enctype="multipart/form-data" asp-page="/Assistant/Index" id="wr-form">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="CurrentSessionId" value="@Model.CurrentSessionId" />
                     <input type="file" id="wr-file-input" name="UploadedImage" accept="image/jpeg,image/png,image/webp" class="d-none">
 
-                    <div class="wr-input-pill">
-                        <label for="wr-file-input" class="wr-attach-btn" title="Upload a clothing photo" aria-label="Upload a clothing photo">
-                            <i class="fas fa-paperclip" aria-hidden="true"></i>
-                        </label>
-                        <textarea id="wr-text-input"
-                                  name="UserPrompt"
-                                  class="wr-text-input"
-                                  placeholder="Ask what to wear..."
-                                  aria-label="Message Wardrobe Rescue AI Stylist"
-                                  autocomplete="off"
-                                  rows="1"></textarea>
-                        <button type="submit" id="wr-send-btn" class="wr-send-btn" aria-label="Send message">
-                            <i class="fas fa-arrow-up" aria-hidden="true"></i>
-                        </button>
+                    @* The uploaded photo shows as a removable chip in a tray behind the composer. *@
+                    <div class="wr-tray">
+                        <div id="wr-preview-strip" class="wr-preview-strip">
+                            <span class="wr-token">
+                                <img id="wr-preview-thumb" src="" alt="">
+                                <span id="wr-preview-name"></span>
+                                <button type="button" id="wr-preview-clear" title="Remove photo" aria-label="Remove uploaded photo">
+                                    <i class="icon-close" aria-hidden="true"></i>
+                                </button>
+                            </span>
+                        </div>
+
+                        <div class="wr-composer">
+                            <textarea id="wr-text-input"
+                                      name="UserPrompt"
+                                      class="wr-text-input"
+                                      placeholder="Describe the occasion, or upload a piece you own"
+                                      aria-label="Message Wardrobe Rescue AI Stylist"
+                                      autocomplete="off"
+                                      rows="1"></textarea>
+                            <div class="wr-composer-tools">
+                                <label for="wr-file-input" class="wr-ghost wr-attach-label">
+                                    <i class="icon-paper-clip" aria-hidden="true"></i>
+                                    <span>Add photo</span>
+                                </label>
+                                <button type="submit" id="wr-send-btn" class="wr-send-btn" aria-label="Send message">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
 
                 @if (!hasActiveSession)
                 {
-                    var shortcuts = new[]
+                    var occasions = new[]
                     {
-                        (Key: "Interview", Label: "Interview ready", Icon: "fa-briefcase", Prompt: "Build me a complete outfit for a job interview"),
-                        (Key: "Date Night", Label: "Date night edit", Icon: "fa-heart", Prompt: "Create a polished date night outfit for me"),
-                        (Key: "Smart Casual", Label: "Smart casual", Icon: "fa-shirt", Prompt: "Build me a versatile smart casual outfit"),
-                        (Key: "", Label: "Find a piece", Icon: "fa-magnifying-glass", Prompt: "Show me individual pieces that can refresh my wardrobe")
+                        (Key: "interview", Label: "Interview", Icon: "icon-briefcase"),
+                        (Key: "date", Label: "Date night", Icon: "icon-heart"),
+                        (Key: "casual", Label: "Smart casual", Icon: "icon-handbag"),
+                        (Key: "piece", Label: "Find a piece", Icon: "icon-magnifier")
                     };
 
-                    <div class="wr-shortcut-cards">
-                        @foreach (var s in shortcuts)
+                    <div class="wr-occasions" role="group" aria-label="Occasion">
+                        @foreach (var o in occasions)
                         {
-                            Model.ShortcutImages.TryGetValue(s.Key, out var image);
-                            <button type="button" class="wr-shortcut-card" data-prompt="@s.Prompt">
-                                <span class="wr-shortcut-photo">
-                                    @if (!string.IsNullOrEmpty(image))
-                                    {
-                                        <img src="@image" alt="" loading="lazy">
-                                    }
-                                    else
-                                    {
-                                        <i class="fas @s.Icon" aria-hidden="true"></i>
-                                    }
-                                </span>
-                                <span class="wr-shortcut-label">@s.Label</span>
+                            <button type="button" class="wr-ghost wr-occasion" data-occasion="@o.Key" aria-pressed="false">
+                                <i class="@o.Icon" aria-hidden="true"></i>@o.Label
                             </button>
                         }
                     </div>
+                    <div class="wr-suggestions" id="wr-suggestions" hidden></div>
                 }
-
-                <div class="wr-input-footer">
-                    <span>Check sizing and availability before checkout.</span>
-                    <span class="wr-footer-separator" aria-hidden="true">•</span>
-                    <a href="/Privacy">Privacy</a>
-                    <span class="wr-footer-separator" aria-hidden="true">•</span>
-                    <a href="/Products">Shop</a>
-                </div>
+                else
+                {
+                    <p class="wr-input-footer">Check sizing and availability before checkout.</p>
+                }
             </div>
         </div>
     </section>
@@ -292,6 +297,34 @@
         const previewThumb = document.getElementById('wr-preview-thumb');
         const previewName = document.getElementById('wr-preview-name');
 
+        // Each occasion opens four ready-made prompts; picking one fills the composer.
+        const suggestionsByOccasion = {
+            interview: [
+                ['Complete interview outfit', 'A head-to-toe look for a formal interview', 'Build me a complete outfit for a job interview'],
+                ['Creative studio interview', 'Polished but relaxed for a creative role', 'Build me an interview outfit for a creative agency'],
+                ['Interview under R1,500', 'A full look that stays within budget', 'Build me a job interview outfit under R1,500'],
+                ['Video interview', 'Focus on what shows on camera', 'What should I wear on top for a video interview?']
+            ],
+            date: [
+                ['Dinner date', 'Polished without looking overdressed', 'Create a polished outfit for a dinner date'],
+                ['Casual first date', 'Relaxed, easy and confident', 'Put together a casual first date outfit'],
+                ['Evening drinks', 'Smart layers for a cool night out', 'Create an outfit for evening drinks outdoors'],
+                ['Build around my piece', 'Upload a photo and style around it', 'Build a date night outfit around this piece']
+            ],
+            casual: [
+                ['Office Friday', 'Relaxed but still ready for work', 'Build me a smart casual outfit for the office'],
+                ['Weekend lunch', 'Easy pieces for a long lunch', 'Build me a smart casual outfit for a weekend lunch'],
+                ['Travel day', 'Comfortable and still put together', 'Build me a comfortable smart casual travel outfit'],
+                ['Mix and match', 'A few pieces that work together many ways', 'Show me smart casual pieces I can mix and match']
+            ],
+            piece: [
+                ['Refresh my basics', 'Everyday pieces worth replacing', 'Show me individual pieces that can refresh my wardrobe'],
+                ['Shoes for a suit', 'Formal shoes that finish the look', 'Show me shoes that go with a navy suit'],
+                ['A versatile jacket', 'One layer that works with most outfits', 'Find me a versatile jacket for everyday wear'],
+                ['Match a piece I own', 'Upload a photo to find what goes with it', 'Find pieces that go with this item']
+            ]
+        };
+
         function setSidebar(open) {
             app.classList.toggle('sidebar-open', open);
             sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -300,13 +333,11 @@
         function setSidebarCollapsed(collapsed) {
             app.classList.toggle('sidebar-collapsed', collapsed);
             sidebarCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            sidebarCollapse.setAttribute('aria-label', collapsed ? 'Expand workspace sidebar' : 'Collapse workspace sidebar');
-            sidebarCollapse.title = collapsed ? 'Expand workspace sidebar' : 'Collapse workspace sidebar';
         }
 
         function resizeComposer() {
             textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 140) + 'px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 160) + 'px';
         }
 
         function fillPrompt(text) {
@@ -315,6 +346,33 @@
             textarea.focus();
             setSidebar(false);
         }
+
+        function showSuggestions(key) {
+            const box = document.getElementById('wr-suggestions');
+            box.replaceChildren();
+            (suggestionsByOccasion[key] || []).forEach(function (item) {
+                const card = document.createElement('button');
+                const heading = document.createElement('strong');
+                const body = document.createElement('span');
+                card.type = 'button';
+                card.className = 'wr-suggestion';
+                heading.textContent = item[0];
+                body.textContent = item[1];
+                card.append(heading, body);
+                card.addEventListener('click', function () { fillPrompt(item[2]); });
+                box.appendChild(card);
+            });
+            box.hidden = !key;
+        }
+
+        document.querySelectorAll('.wr-occasion').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const isOn = this.getAttribute('aria-pressed') === 'true';
+                document.querySelectorAll('.wr-occasion').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+                this.setAttribute('aria-pressed', isOn ? 'false' : 'true');
+                showSuggestions(isOn ? null : this.dataset.occasion);
+            });
+        });
 
         sidebarToggle.addEventListener('click', function () {
             setSidebar(!app.classList.contains('sidebar-open'));
@@ -327,12 +385,12 @@
             button.addEventListener('click', function () { setSidebar(false); });
         });
 
-        document.querySelectorAll('[data-prompt]').forEach(function (button) {
-            button.addEventListener('click', function () { fillPrompt(this.dataset.prompt); });
-        });
-
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') setSidebar(false);
+        });
+
+        document.querySelectorAll('.wr-meta time').forEach(function (el) {
+            el.textContent = new Date(el.dateTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         });
 
         textarea.addEventListener('input', resizeComposer);
@@ -353,16 +411,13 @@
                 return;
             }
 
-            const sendButton = document.getElementById('wr-send-btn');
             const chatBox = document.getElementById('wr-chat-box');
             const typingRow = document.createElement('div');
             typingRow.className = 'wr-msg-row ai';
-            typingRow.id = 'wr-typing-indicator';
-            typingRow.innerHTML = '<span class="wr-ai-avatar" aria-hidden="true"><img src="/logo/wardrobe-rescue-logo.png" alt=""></span><div class="wr-typing"><span></span><span></span><span></span></div>';
+            typingRow.innerHTML = '<span class="wr-ai-avatar" aria-hidden="true"><img src="/logo/wardrobe-rescue-logo.png" alt=""></span><div class="wr-typing" role="status" aria-label="Stylist is putting a look together"><span></span><span></span><span></span></div>';
             chatBox.appendChild(typingRow);
             chatBox.scrollTop = chatBox.scrollHeight;
-            sendButton.disabled = true;
-            sendButton.innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>';
+            document.getElementById('wr-send-btn').disabled = true;
         });
 
         fileInput.addEventListener('change', function () {
