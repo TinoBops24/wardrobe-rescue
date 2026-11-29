@@ -683,6 +683,8 @@ namespace INF4027W_BPTTIN002_MiniPrj_2026.Services
             return text[start..];
         }
 
+        // Only reached when the Gemini call fails or its reply can't be read, so the
+        // message asks for a resend rather than suggesting the customer was unclear.
         private static AssistantConstraints SafeFallback()
         {
             return new AssistantConstraints
@@ -690,7 +692,7 @@ namespace INF4027W_BPTTIN002_MiniPrj_2026.Services
                 NeedsMoreInfo = true,
                 ConfidenceLevel = 1,
                 IsFashionRelated = true,
-                ClarifyingQuestion = "I didn't quite catch that — could you tell me what you're looking for today?"
+                ClarifyingQuestion = "The stylist couldn't respond just now. Please send your message again."
             };
         }
 
