@@ -7,7 +7,7 @@
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content rounded-3 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h6 class="modal-title fw-bold">Select a Size</h6>
+                    <h6 class="modal-title fw-bold">Choose a size</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-2">
@@ -22,7 +22,7 @@
                             class="btn btn-dark btn-sm w-100 rounded-pill"
                             id="sizePickerConfirm"
                             disabled>
-                        <i class="fas fa-shopping-bag me-1"></i> Confirm
+                        Add to cart
                     </button>
                 </div>
             </div>
@@ -124,7 +124,7 @@
                     })
                     .finally(function () {
                         confirmBtn.disabled = false;
-                        confirmBtn.innerHTML = '<i class="fas fa-shopping-bag me-1"></i> Confirm';
+                        confirmBtn.innerHTML = 'Add to cart';
                     });
             });
         })();
@@ -135,7 +135,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-3 border-0 shadow">
                 <div class="modal-header border-0 pb-0">
-                    <h6 class="modal-title fw-bold">Select Sizes for Your Outfit</h6>
+                    <h6 class="modal-title fw-bold">Choose sizes for this outfit</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body pt-2" id="bundleSizeBody">
@@ -146,7 +146,7 @@
                             class="btn btn-dark btn-sm w-100 rounded-pill"
                             id="bundleSizeConfirm"
                             disabled>
-                        <i class="fas fa-shopping-bag me-1"></i> Add Outfit to Cart
+                        Add outfit to cart
                     </button>
                 </div>
             </div>
@@ -290,7 +290,7 @@
                     })
                     .finally(function () {
                         confirmBtn.disabled = false;
-                        confirmBtn.innerHTML = '<i class="fas fa-shopping-bag me-1"></i> Add Outfit to Cart';
+                        confirmBtn.innerHTML = 'Add outfit to cart';
                     });
             });
         })();

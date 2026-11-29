@@ -4,7 +4,7 @@
 
 @if (Model.Any())
 {
-    <div class="row g-3 mt-2">
+    <div class="wr-pieces">
         @foreach (var scoredProduct in Model)
         {
             // Serialise sizes as a JSON array and encode single quotes inside it so
@@ -14,53 +14,34 @@
             scoredProduct.Product.Sizes ?? new List<string>())
             .Replace("'", "\\'");
 
-            <div class="col-12 col-md-6">
-                <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden">
-                    <div class="d-flex p-3 gap-3 align-items-start">
+            <article class="wr-piece">
+                <a asp-page="/Products/Details" asp-route-id="@scoredProduct.Product.Id"
+                   class="wr-piece-img" title="View @scoredProduct.Product.Name in the store">
+                    <img src="@(string.IsNullOrEmpty(scoredProduct.Product.ImageUrl) ? "/porto/img/products/product-grey-1.jpg" : scoredProduct.Product.ImageUrl)"
+                         alt="@scoredProduct.Product.Name" loading="lazy">
+                </a>
+
+                <div class="wr-piece-body">
+                    <h3>
                         <a asp-page="/Products/Details" asp-route-id="@scoredProduct.Product.Id"
-                           class="flex-shrink-0" title="View @scoredProduct.Product.Name in the store">
-                            <img src="@(string.IsNullOrEmpty(scoredProduct.Product.ImageUrl) ? "/porto/img/products/product-grey-1.jpg" : scoredProduct.Product.ImageUrl)"
-                                 alt="@scoredProduct.Product.Name"
-                                 class="rounded"
-                                 style="width:90px; height:110px; object-fit:cover; background:#f8f9fa;">
-                        </a>
-
-                        <div class="flex-grow-1 min-width-0">
-                            <div class="d-flex align-items-start gap-2 mb-1">
-                                <h6 class="mb-0 fw-bold flex-grow-1"
-                                    style="font-size:0.9rem; line-height:1.3;">
-                                    <a asp-page="/Products/Details" asp-route-id="@scoredProduct.Product.Id"
-                                       class="text-dark text-decoration-none wr-product-link">
-                                        @scoredProduct.Product.Name
-                                    </a>
-                                </h6>
-                                <span class="badge wr-match-badge rounded-pill flex-shrink-0"
-                                      style="font-size:0.7rem; white-space:nowrap;">
-                                    @scoredProduct.Score% Match
-                                </span>
-                            </div>
-                            <div class="text-muted small mb-2">R @scoredProduct.Product.Price.ToString("N0")</div>
-                            <ul class="mb-0 ps-3 text-muted" style="font-size:0.75rem;">
-                                @foreach (var reason in scoredProduct.Reasons)
-                                {
-                                    <li>@reason</li>
-                                }
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3">
-                        <button type="button"
-                                class="btn btn-sm w-100 rounded-pill wr-add-btn wr-open-size-picker"
-                                data-product-id="@scoredProduct.Product.Id"
-                                data-product-name="@scoredProduct.Product.Name"
-                                data-product-sizes='@Html.Raw(sizesJson)'>
-                            Add to Cart
-                        </button>
-                    </div>
+                           class="wr-product-link">@scoredProduct.Product.Name</a>
+                    </h3>
+                    <p class="wr-price">R @scoredProduct.Product.Price.ToString("N0") <span>@scoredProduct.Score% match</span></p>
+                    <ul class="wr-reasons">
+                        @foreach (var reason in scoredProduct.Reasons)
+                        {
+                            <li>@reason</li>
+                        }
+                    </ul>
+                    <button type="button"
+                            class="wr-add-btn wr-open-size-picker"
+                            data-product-id="@scoredProduct.Product.Id"
+                            data-product-name="@scoredProduct.Product.Name"
+                            data-product-sizes='@Html.Raw(sizesJson)'>
+                        Add to cart
+                    </button>
                 </div>
-            </div>
+            </article>
         }
     </div>
-
 }
